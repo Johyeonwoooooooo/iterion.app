@@ -46,10 +46,10 @@
   .btn-small { font-size: 13px; padding: 8px 16px; border-radius: 6px; }
   .btn-large { font-size: 17px; padding: 14px 26px; border-radius: 8px; }
 
-  .hero { display: flex; flex-wrap: wrap; align-items: center; min-height: 540px; overflow: hidden; }
+  /* Same 1200px column as the nav and the sections below; only the glow behind runs the full width. */
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5cqw, 72px); min-height: 540px; box-sizing: border-box; padding: 32px max(24px, calc(50% - 600px)) 40px; }
   .hero-text {
-    flex: 1 1 400px; min-width: 0; box-sizing: border-box;
-    padding: 32px 24px 40px max(24px, calc(50% - 600px));
+    flex: 1 1 340px; min-width: 0;
     display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
   }
   .product { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
@@ -58,7 +58,7 @@
   .hero-sub { margin: 0; font-size: clamp(16px, 1.4cqw, 19px); line-height: 1.6; color: #b3b9c6; max-width: 27em; text-wrap: pretty; }
   .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px; }
   .meta { margin: 0; font-size: 13px; color: #8e95a3; }
-  .hero-art { flex: 1.3 1 440px; min-width: 0; box-sizing: border-box; padding: 24px; }
+  .hero-art { flex: 1.6 1 440px; min-width: 0; }
   /* Hero video: the feature tour without sound (its picture carries English titles). Plays by itself and loops.
      Its edges fade out and it is blended onto the page, so no frame shows. */
   .hero { background: radial-gradient(55% 90% at 68% 0%, rgba(24, 58, 160, .22), transparent 70%); }
