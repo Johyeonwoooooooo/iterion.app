@@ -5,59 +5,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ITERION</title>
 <meta name="description" content="ITERION is an independent software and game studio in Seoul. Maker of Hapticlink.">
+<link rel="icon" href="hapticlink/assets/img/app-icon.png">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
-    background: #0d0f12; color: #e8eaed;
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  /* Same look as /hapticlink/: one 1200px column, dark page, mint accent. */
+  :root { --ac: oklch(0.82 0.15 165); color-scheme: dark; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid #eef0f4; outline-offset: 3px; }
+  .page {
+    container-type: inline-size; min-height: 100vh; display: flex; flex-direction: column; background: #070a12; color: #eef0f4;
+    font-family: system-ui, 'Segoe UI Variable', 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere;
   }
-  main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 96px 24px 48px; }
-  h1 { margin: 0; font-size: 44px; letter-spacing: 0.12em; font-weight: 700; }
-  .lead { margin: 12px 0 56px; color: #9aa3ad; font-size: 18px; }
-  h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f7883; font-weight: 600; }
-  section { margin-bottom: 48px; }
-  a { color: #7fd1a6; text-decoration: none; }
-  a:hover, a:focus-visible { text-decoration: underline; }
-  .card { display: block; padding: 20px 22px; border: 1px solid #232830; border-radius: 12px; background: #13161b; color: inherit; }
-  .card:hover, .card:focus-visible { border-color: #7fd1a6; text-decoration: none; }
-  .card strong { display: block; font-size: 20px; }
-  .card span { color: #9aa3ad; }
-  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; }
-  dt { color: #6f7883; }
+  :lang(ko) .page { font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
+  :lang(ja) .page { font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
+  :lang(zh-Hans) .page { font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
+
+  header { position: sticky; top: 0; z-index: 10; background: #070a12; }
+  nav, .col { max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+  nav { padding-top: 12px; padding-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { color: #eef0f4; text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; }
+  .spacer { flex: 1 1 0; }
+  .lang { position: relative; font-size: 13px; }
+  .lang summary {
+    list-style: none; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; padding: 7px 12px;
+    border: 1px solid #2b3040; border-radius: 6px; cursor: pointer; user-select: none;
+  }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary:hover, .lang[open] summary { border-color: #4a5266; }
+  .lang .sep { color: #5d6474; }
+  .lang ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 170px; background: #0d111c; border: 1px solid #2b3040; border-radius: 8px; }
+  .lang li button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 5px;
+    background: none; color: #eef0f4; font: inherit; text-align: left; cursor: pointer;
+  }
+  .lang li button:hover { background: #171c2a; }
+  .lang li button[aria-current="true"] { color: var(--ac); }
+  .flag { display: block; width: 21px; height: 14px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px #2b3040; }
+  main { flex: 1; background: radial-gradient(55% 520px at 68% 0%, rgba(24, 58, 160, .22), transparent 70%) no-repeat; }
+  .intro { padding-top: clamp(64px, 9cqw, 120px); padding-bottom: clamp(40px, 5cqw, 64px); display: flex; flex-direction: column; gap: 18px; }
+  h1 { margin: 0; font-size: clamp(30px, 3.6cqw, 46px); line-height: 1.18; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; max-width: 16em; }
+  .sub { margin: 0; font-size: clamp(16px, 1.4cqw, 19px); color: #b3b9c6; }
+  .eyebrow { margin: 0 0 20px; font-size: 14px; font-weight: 600; color: var(--ac); }
+
+  .product { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5cqw, 72px); color: inherit; text-decoration: none; }
+  .product-text { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .product-name { display: flex; align-items: center; gap: 12px; font-size: clamp(24px, 2.6cqw, 32px); font-weight: 500; letter-spacing: -0.02em; }
+  .product-name img { display: block; border-radius: 10px; }
+  .product-body { margin: 0; font-size: clamp(16px, 1.4cqw, 18px); color: #b3b9c6; max-width: 26em; text-wrap: pretty; }
+  .more { color: var(--ac); font-weight: 600; }
+  .product:hover .more, .product:focus-visible .more { text-decoration: underline; }
+  .product-art { flex: 1.6 1 440px; min-width: 0; }
+  /* The banner pad, blended onto the page with faded edges (the left of the crop holds the end of its tagline, kept clear). */
+  .product-art img {
+    display: block; width: 100%; height: auto; mix-blend-mode: screen;
+    -webkit-mask-image: linear-gradient(to right, transparent 10%, #000 22%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 10%, #000 22%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+
+  .company { padding-top: clamp(56px, 7cqw, 96px); padding-bottom: clamp(56px, 7cqw, 96px); }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; font-size: 16px; }
+  dt { color: #8e95a3; }
   dd { margin: 0; }
-  footer { padding: 24px; text-align: center; color: #6f7883; font-size: 13px; border-top: 1px solid #1a1e24; }
+  dd a { color: var(--ac); }
+
+  footer { border-top: 1px solid #161b28; }
+  .foot { padding-top: 32px; padding-bottom: 48px; font-size: 13px; color: #8e95a3; }
+  .foot p { margin: 0; }
 </style>
 </head>
 <body>
-<main>
-  <h1>ITERION</h1>
-  <p class="lead">Independent software and game studio in Seoul.<br><span lang="ko">서울의 1인 소프트웨어·게임 개발 스튜디오, 이터리온.</span></p>
+<div class="page">
+  <header>
+    <nav aria-label="Primary">
+      <a class="brand" href="/">ITERION</a>
+      <div class="spacer"></div>
+      <details class="lang" id="lang">
+        <summary>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><ellipse cx="8" cy="8" rx="2.7" ry="6.4"/><path d="M1.6 8h12.8M2.6 4.6h10.8M2.6 11.4h10.8"/></svg>
+          <span>Language</span><span class="sep">·</span>
+          <span id="langFlag"></span><span id="langName"></span>
+        </summary>
+        <ul>
+          <li><button type="button" data-lang="en" lang="en">
+            <svg class="flag" viewBox="0 0 21 14" aria-hidden="true"><rect width="21" height="14" fill="#fff"/><path stroke="#b22234" stroke-width="1.077" d="M0 .54h21M0 2.69h21M0 4.85h21M0 7h21M0 9.15h21M0 11.31h21M0 13.46h21"/><rect width="9" height="7.54" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.5" cy="1.3" r=".45"/><circle cx="3.5" cy="1.3" r=".45"/><circle cx="5.5" cy="1.3" r=".45"/><circle cx="7.5" cy="1.3" r=".45"/><circle cx="2.5" cy="2.6" r=".45"/><circle cx="4.5" cy="2.6" r=".45"/><circle cx="6.5" cy="2.6" r=".45"/><circle cx="1.5" cy="3.9" r=".45"/><circle cx="3.5" cy="3.9" r=".45"/><circle cx="5.5" cy="3.9" r=".45"/><circle cx="7.5" cy="3.9" r=".45"/><circle cx="2.5" cy="5.2" r=".45"/><circle cx="4.5" cy="5.2" r=".45"/><circle cx="6.5" cy="5.2" r=".45"/><circle cx="1.5" cy="6.4" r=".45"/><circle cx="3.5" cy="6.4" r=".45"/><circle cx="5.5" cy="6.4" r=".45"/><circle cx="7.5" cy="6.4" r=".45"/></g></svg>
+            English</button></li>
+          <li><button type="button" data-lang="ko" lang="ko">
+            <svg class="flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#fff"/><g transform="rotate(33.69 18 12)"><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/><g stroke="#000" stroke-width="1"><path d="M6.5 8v8M8 8v8M9.5 8v8"/><path d="M26.5 8v3.5M26.5 12.5V16M28 8v3.5M28 12.5V16M29.5 8v3.5M29.5 12.5V16"/></g></g><g transform="rotate(-33.69 18 12)" stroke="#000" stroke-width="1"><path d="M6.5 8v8M8 8v3.5M8 12.5V16M9.5 8v8"/><path d="M26.5 8v3.5M26.5 12.5V16M28 8v8M29.5 8v3.5M29.5 12.5V16"/></g></svg>
+            한국어</button></li>
+          <li><button type="button" data-lang="ja" lang="ja">
+            <svg class="flag" viewBox="0 0 21 14" aria-hidden="true"><rect width="21" height="14" fill="#fff"/><circle cx="10.5" cy="7" r="4.2" fill="#bc002d"/></svg>
+            日本語</button></li>
+          <li><button type="button" data-lang="zh" lang="zh-Hans">
+            <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><path d="M5 2l.88 2.71h2.85L6.43 6.39l.88 2.71L5 7.42 2.69 9.1l.88-2.71L1.27 4.71h2.85z"/><circle cx="10" cy="2" r=".7"/><circle cx="12" cy="4" r=".7"/><circle cx="12" cy="7" r=".7"/><circle cx="10" cy="9" r=".7"/></g></svg>
+            简体中文</button></li>
+        </ul>
+      </details>
+    </nav>
+  </header>
 
-  <section>
-    <h2>Products</h2>
-    <a class="card" href="/hapticlink/">
-      <strong>Hapticlink</strong>
-      <span>DualSense haptic feedback, adaptive triggers and speaker over Bluetooth on Windows. No cable, no dongle. Free.</span>
-    </a>
-  </section>
+  <main>
+    <section class="col intro">
+      <h1 data-i18n="title">ITERION makes software and games.</h1>
+      <p class="sub" data-i18n="sub">An independent studio in Seoul, Republic of Korea.</p>
+    </section>
 
-  <section>
-    <h2>Contact</h2>
-    <p><a href="mailto:contact@iterion.app">contact@iterion.app</a></p>
-  </section>
+    <section class="col">
+      <p class="eyebrow" data-i18n="products">Products</p>
+      <a class="product" href="/hapticlink/">
+        <div class="product-text">
+          <div class="product-name"><img src="hapticlink/assets/img/app-icon.png" alt="" width="40" height="40"><span>Hapticlink</span></div>
+          <p class="product-body" data-i18n="hlBody">Lets a pad connected over Bluetooth use haptic feedback, adaptive triggers and its speaker on Windows. It is free.</p>
+          <span class="more"><span data-i18n="hlMore">See Hapticlink</span> →</span>
+        </div>
+        <div class="product-art"><img src="hapticlink/assets/img/hero-pad.jpg" alt="" width="880" height="495"></div>
+      </a>
+    </section>
 
-  <section>
-    <h2>Company</h2>
-    <dl>
-      <dt>Business name</dt><dd>ITERION <span lang="ko">(이터리온)</span></dd>
-      <dt>Representative</dt><dd>JO HYEONWOO <span lang="ko">(조현우)</span></dd>
-      <dt>Business registration no.</dt><dd>786-14-03020</dd>
-      <dt>Location</dt><dd>Seoul, Republic of Korea</dd>
-    </dl>
-  </section>
-</main>
-<footer>&copy; 2026 ITERION. All rights reserved.</footer>
+    <section class="col company">
+      <p class="eyebrow" data-i18n="company">Company</p>
+      <dl>
+        <dt data-i18n="cName">Business name</dt><dd>ITERION <span lang="ko">(이터리온)</span></dd>
+        <dt data-i18n="cRep">Representative</dt><dd>JO HYEONWOO <span lang="ko">(조현우)</span></dd>
+        <dt data-i18n="cNo">Business registration no.</dt><dd>786-14-03020</dd>
+        <dt data-i18n="cLoc">Location</dt><dd>Seoul, Republic of Korea</dd>
+        <dt data-i18n="cMail">Contact</dt><dd><a href="mailto:contact@iterion.app">contact@iterion.app</a></dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer><div class="col foot"><p>© 2026 ITERION</p></div></footer>
+</div>
+
+<script>
+// One dictionary per language; the choice is shared with /hapticlink/ through the same storage key.
+const I18N = {
+  en: { title: 'ITERION makes software and games.', sub: 'An independent studio in Seoul, Republic of Korea.', products: 'Products',
+    hlBody: 'Lets a pad connected over Bluetooth use haptic feedback, adaptive triggers and its speaker on Windows. It is free.', hlMore: 'See Hapticlink',
+    company: 'Company', cName: 'Business name', cRep: 'Representative', cNo: 'Business registration no.', cLoc: 'Location', cMail: 'Contact' },
+  ko: { title: '이터리온은 소프트웨어와 게임을 만듭니다.', sub: '서울에 있는 1인 개발 스튜디오입니다.', products: '제품',
+    hlBody: 'Windows에서 블루투스로 연결한 패드의 햅틱 피드백, 적응형 트리거, 스피커를 쓸 수 있게 해 줍니다. 무료입니다.', hlMore: 'Hapticlink 보기',
+    company: '회사 정보', cName: '상호', cRep: '대표자', cNo: '사업자등록번호', cLoc: '위치', cMail: '문의' },
+  ja: { title: 'ITERIONはソフトウェアとゲームを作っています。', sub: '韓国・ソウルの個人開発スタジオです。', products: '製品',
+    hlBody: 'Windowsで、Bluetoothでつないだパッドのハプティックフィードバック、アダプティブトリガー、スピーカーが使えるようになります。無料です。', hlMore: 'Hapticlinkを見る',
+    company: '会社情報', cName: '商号', cRep: '代表者', cNo: '事業者登録番号', cLoc: '所在地', cMail: 'お問い合わせ' },
+  zh: { title: 'ITERION 制作软件和游戏。', sub: '位于韩国首尔的独立开发工作室。', products: '产品',
+    hlBody: '在 Windows 上，让蓝牙连接的手柄也能使用触觉反馈、自适应扳机和扬声器。免费使用。', hlMore: '查看 Hapticlink',
+    company: '公司信息', cName: '商号', cRep: '代表人', cNo: '营业登记号', cLoc: '所在地', cMail: '联系方式' }
+};
+const KEY = 'iterion.lang';
+function detect() {
+  try { const s = localStorage.getItem(KEY); if (I18N[s]) return s; } catch (e) {}
+  for (const p of navigator.languages || [navigator.language || 'en']) { const c = String(p).toLowerCase().slice(0, 2); if (I18N[c]) return c; }
+  return 'en';
+}
+function apply(lang) {
+  const t = I18N[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t[n.dataset.i18n]; });
+  document.querySelectorAll('#lang [data-lang]').forEach(b => {
+    const on = b.dataset.lang === lang; b.setAttribute('aria-current', on);
+    if (on) { document.getElementById('langFlag').replaceChildren(b.querySelector('svg').cloneNode(true)); document.getElementById('langName').textContent = b.textContent.trim(); }
+  });
+}
+apply(detect());
+const menu = document.getElementById('lang');
+menu.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return; try { localStorage.setItem(KEY, b.dataset.lang); } catch (err) {} apply(b.dataset.lang); menu.open = false; });
+document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
+</script>
 </body>
 </html>
