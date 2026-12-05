@@ -59,33 +59,29 @@
   .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px; }
   .meta { margin: 0; font-size: 13px; color: #8e95a3; }
   .hero-art { flex: 1.6 1 440px; min-width: 0; }
-  /* Hero video: the feature tour without sound (its picture carries English titles). Plays by itself and loops.
-     Its edges fade out and it is blended onto the page, so no frame shows. */
+  /* Hero picture: the pad from the README banner. Blended onto the page with faded edges, so no frame shows. */
   .hero { background: radial-gradient(55% 90% at 68% 0%, rgba(24, 58, 160, .22), transparent 70%); }
-  .hero-video { position: relative; aspect-ratio: 16/9; }
-  /* screen: the dark parts of the picture let the page show through, so only what is lit in the video is seen. */
-  .hero-video video {
-    display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; filter: contrast(1.22) brightness(.9);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  .blend {
+    display: block; width: 100%; height: auto; mix-blend-mode: screen;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
     mask-composite: intersect;
   }
-  .hero-video button {
-    position: absolute; right: 8%; bottom: 10%; width: 34px; height: 34px; border: 0; border-radius: 50%;
-    background: rgba(7, 10, 18, .7); color: #eef0f4; font-size: 12px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s;
-  }
-  .hero-video:hover button, .hero-video button:focus-visible { opacity: 1; }
-  .hero-video button:hover { background: rgba(7, 10, 18, .95); }
 
-  .feature { max-width: 1200px; margin: 0 auto; padding: clamp(72px, 10cqw, 140px) 24px; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5cqw, 72px); }
+  .feature { max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6cqw, 88px) 24px; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5cqw, 72px); }
+  .feature.flip { flex-direction: row-reverse; }
   .feature-text { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .eyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--ac); }
   h2 { margin: 0; font-size: clamp(26px, 3cqw, 38px); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
   .feature-body { margin: 0; font-size: clamp(16px, 1.4cqw, 18px); color: #b3b9c6; max-width: 26em; text-wrap: pretty; }
-  /* The clip is a 16:9 reference recording cropped to the app window. After re-recording at 15:8, set the media to inset 0 / 100%. */
-  .feature-media { flex: 2 1 440px; min-width: 0; position: relative; aspect-ratio: 1080/575; overflow: hidden; border-radius: 6px; }
-  .feature-media img, .feature-media video { position: absolute; left: -9.26%; top: -25.22%; width: 118.52%; height: 125.22%; display: block; }
+  /* Clips are cut from the feature tour and cropped to the scene (1280x544). */
+  .feature-media { flex: 2 1 440px; min-width: 0; aspect-ratio: 1280/544; }
+  .feature-media video {
+    height: 100%; object-fit: cover; filter: contrast(1.15) brightness(.94);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  }
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
   .reveal.shown { opacity: 1; transform: none; }
 
@@ -144,24 +140,54 @@
         </div>
       </div>
 
-      <div class="hero-art">
-        <div class="hero-video">
-          <video id="heroVideo" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-          <button type="button" id="heroToggle" aria-label="Pause video">❚❚</button>
-        </div>
-      </div>
+      <div class="hero-art"><img class="blend" src="assets/img/hero-pad.jpg" alt="" width="750" height="640"></div>
     </section>
 
     <section>
       <div class="feature">
         <div class="feature-text reveal">
-          <p class="eyebrow" data-i18n="f1Eyebrow">Haptic strength</p>
-          <h2 data-i18n="f1Title">Haptic strength goes up to 300%.</h2>
-          <p class="feature-body" data-i18n="f1Body">Adjust it from 0 to 300%. It takes effect while you play.</p>
+          <p class="eyebrow" data-i18n="f2Eyebrow"></p>
+          <h2 data-i18n="f2Title"></h2>
+          <p class="feature-body" data-i18n="f2Body"></p>
         </div>
         <div class="feature-media reveal">
-          <img src="assets/video/feature-strength.jpg" alt="" loading="lazy">
-          <video data-src="assets/video/feature-strength.mp4" preload="none" muted loop playsinline data-i18n-attr="aria-label:f1VideoAlt" aria-label="The strength slider being dragged to 300%"></video>
+          <video class="blend" data-src="assets/video/feature-overlay.mp4" poster="assets/video/feature-overlay.jpg" preload="none" muted loop playsinline aria-hidden="true"></video>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="feature flip">
+        <div class="feature-text reveal">
+          <p class="eyebrow" data-i18n="f1Eyebrow"></p>
+          <h2 data-i18n="f1Title"></h2>
+          <p class="feature-body" data-i18n="f1Body"></p>
+        </div>
+        <div class="feature-media reveal">
+          <video class="blend" data-src="assets/video/feature-strength.mp4" poster="assets/video/feature-strength.jpg" preload="none" muted loop playsinline aria-hidden="true"></video>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="feature">
+        <div class="feature-text reveal">
+          <p class="eyebrow" data-i18n="f3Eyebrow"></p>
+          <h2 data-i18n="f3Title"></h2>
+          <p class="feature-body" data-i18n="f3Body"></p>
+        </div>
+        <div class="feature-media reveal">
+          <video class="blend" data-src="assets/video/feature-diagnostics.mp4" poster="assets/video/feature-diagnostics.jpg" preload="none" muted loop playsinline aria-hidden="true"></video>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="feature flip">
+        <div class="feature-text reveal">
+          <p class="eyebrow" data-i18n="f4Eyebrow"></p>
+          <h2 data-i18n="f4Title"></h2>
+          <p class="feature-body" data-i18n="f4Body"></p>
+        </div>
+        <div class="feature-media reveal">
+          <video class="blend" data-src="assets/video/feature-triggers.mp4" poster="assets/video/feature-triggers.jpg" preload="none" muted loop playsinline aria-hidden="true"></video>
         </div>
       </div>
     </section>
@@ -195,6 +221,12 @@ const I18N = {
     f1Eyebrow: 'Haptic strength', f1Title: 'Haptic strength goes up to 300%.',
     f1Body: 'Adjust it from 0 to 300%. It takes effect while you play.',
     f1VideoAlt: 'The strength slider being dragged to 300%',
+    f2Eyebrow: 'Overlay', f2Title: 'The overlay shows connection and battery over your game.',
+    f2Body: 'Keep it on all the time, or show it only when something is wrong. Toggle it with a keyboard shortcut or from the pad.',
+    f3Eyebrow: 'Diagnostics', f3Title: 'You can check your pad in about a minute.',
+    f3Body: 'It goes through the sticks, buttons, triggers, touchpad and motion sensors one by one.',
+    f4Eyebrow: 'Adaptive triggers', f4Title: 'You can see each trigger effect while you feel it.',
+    f4Body: 'Pick an effect and try it on the pad right away.',
     legal: 'Hapticlink is an unofficial program and is not affiliated with Sony Interactive Entertainment. PlayStation, DualSense and PS5 are trademarks or registered trademarks of Sony Interactive Entertainment Inc.'
   },
   ko: {
@@ -208,6 +240,12 @@ const I18N = {
     f1Eyebrow: '햅틱 세기', f1Title: '햅틱 세기를 300%⁠까지 올릴 수 있습니다.',
     f1Body: '0%에서 300% 사이로 조절합니다. 게임 중에도 바로 적용됩니다.',
     f1VideoAlt: '세기 슬라이더를 300%까지 올리는 화면',
+    f2Eyebrow: '오버레이', f2Title: '연결 상태와 배터리를 게임 위에 보여 줍니다.',
+    f2Body: '항상 띄우거나 문제가 있을 때만 띄울 수 있습니다. 키보드 단축키나 패드 버튼으로 켜고 끕니다.',
+    f3Eyebrow: '진단', f3Title: '패드 상태를 1분이면 확인합니다.',
+    f3Body: '스틱, 버튼, 트리거, 터치패드, 모션 센서를 차례로 점검합니다.',
+    f4Eyebrow: '적응형 트리거', f4Title: '트리거 효과를 눈으로 보면서 느낄 수 있습니다.',
+    f4Body: '효과를 고르면 패드에서 바로 시험해 볼 수 있습니다.',
     legal: 'Hapticlink는 Sony Interactive Entertainment와 관련 없는 비공식 프로그램입니다. PlayStation, DualSense, PS5는 Sony Interactive Entertainment Inc.의 상표 또는 등록 상표입니다.'
   },
   ja: {
@@ -221,6 +259,12 @@ const I18N = {
     f1Eyebrow: 'ハプティクスの強さ', f1Title: 'ハプティクスの強さは300%⁠まで上げられます。',
     f1Body: '0〜300%の範囲で調整できます。プレイ中でもすぐに反映されます。',
     f1VideoAlt: '強さのスライダーを300%まで動かす画面',
+    f2Eyebrow: 'オーバーレイ', f2Title: '接続状態とバッテリーをゲームの上に表示します。',
+    f2Body: '常に表示することも、問題があるときだけ表示することもできます。キーボードショートカットやパッドのボタンで切り替えられます。',
+    f3Eyebrow: '診断', f3Title: 'パッドの状態を約1分で確認できます。',
+    f3Body: 'スティック、ボタン、トリガー、タッチパッド、モーションセンサーを順番に確認します。',
+    f4Eyebrow: 'アダプティブトリガー', f4Title: 'トリガーの効果を、目で見ながら体感できます。',
+    f4Body: '効果を選ぶと、すぐにパッドで試せます。',
     legal: 'HapticlinkはSony Interactive Entertainmentとは関係のない非公式のプログラムです。PlayStation、DualSense、PS5はSony Interactive Entertainment Inc.の商標または登録商標です。'
   },
   zh: {
@@ -234,6 +278,12 @@ const I18N = {
     f1Eyebrow: '触觉强度', f1Title: '触觉强度最高可以调到 300%。',
     f1Body: '可在 0～300% 之间调节，游戏中也立即生效。',
     f1VideoAlt: '把强度滑块拖到 300%',
+    f2Eyebrow: '悬浮窗', f2Title: '在游戏画面上显示连接状态和电量。',
+    f2Body: '可以一直显示，也可以只在出现问题时显示。用键盘快捷键或手柄按键即可开关。',
+    f3Eyebrow: '诊断', f3Title: '大约一分钟就能检查手柄状态。',
+    f3Body: '依次检查摇杆、按键、扳机、触摸板和体感传感器。',
+    f4Eyebrow: '自适应扳机', f4Title: '一边感受扳机效果，一边看到它。',
+    f4Body: '选择一种效果，马上就能在手柄上试用。',
     legal: 'Hapticlink 是非官方程序，与 Sony Interactive Entertainment 无关。PlayStation、DualSense 和 PS5 是 Sony Interactive Entertainment Inc. 的商标或注册商标。'
   }
 };
@@ -260,12 +310,6 @@ const menu = document.getElementById('lang');
 menu.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return; try { localStorage.setItem(KEY, b.dataset.lang); } catch (err) {} apply(b.dataset.lang); menu.open = false; });
 document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
-
-// The hero video plays by itself without sound; the button pauses it.
-const hero = document.getElementById('heroVideo'), toggle = document.getElementById('heroToggle');
-toggle.addEventListener('click', () => { hero.paused ? hero.play() : hero.pause(); });
-const mark = () => { toggle.textContent = hero.paused ? '▶' : '❚❚'; toggle.setAttribute('aria-label', hero.paused ? 'Play video' : 'Pause video'); };
-hero.addEventListener('play', mark); hero.addEventListener('pause', mark);
 
 if ('IntersectionObserver' in window) {
   // Feature videos load on first entry and play only while visible.
