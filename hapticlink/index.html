@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hapticlink | ITERION</title>
+<meta name="description" content="Hapticlink lets a pad connected over Bluetooth use haptic feedback, adaptive triggers and its speaker on Windows. No cable, no dongle. Free.">
+<link rel="icon" href="assets/img/app-icon.png">
+<style>
+  /* Accent: mint. Amber is oklch(0.82 0.15 75), coral is oklch(0.78 0.15 35). */
+  :root { --ac: oklch(0.82 0.15 165); color-scheme: dark; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid #eef0f4; outline-offset: 3px; }
+  .page {
+    container-type: inline-size; min-height: 100vh; background: #070a12; color: #eef0f4;
+    font-family: system-ui, 'Segoe UI Variable', 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  :lang(ko) .page { font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
+  :lang(ja) .page { font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
+  :lang(zh-Hans) .page { font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
+
+  header { position: sticky; top: 0; z-index: 10; background: #070a12; }
+  nav { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { color: #eef0f4; text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; }
+  .spacer { flex: 1 1 0; }
+  select {
+    appearance: none; background: #070a12; color: #eef0f4; border: 1px solid #2b3040; border-radius: 6px;
+    padding: 7px 12px; font: inherit; font-size: 13px; min-height: 36px; cursor: pointer;
+  }
+  .btn { background: var(--ac); color: #0a0c12; text-decoration: none; font-weight: 600; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-small { font-size: 13px; padding: 8px 16px; border-radius: 6px; }
+  .btn-large { font-size: 17px; padding: 14px 26px; border-radius: 8px; }
+
+  .hero { display: flex; flex-wrap: wrap; align-items: center; min-height: 540px; overflow: hidden; }
+  .hero-text {
+    flex: 1 1 400px; min-width: 0; box-sizing: border-box;
+    padding: 32px 24px 40px max(24px, calc(50% - 600px));
+    display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
+  }
+  .product { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .product img { display: block; border-radius: 8px; }
+  h1 { margin: 0; font-size: clamp(30px, 3.6cqw, 46px); line-height: 1.18; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; max-width: 12.5em; }
+  .hero-sub { margin: 0; font-size: clamp(16px, 1.4cqw, 19px); line-height: 1.6; color: #b3b9c6; max-width: 27em; text-wrap: pretty; }
+  .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px; }
+  .meta { margin: 0; font-size: 13px; color: #8e95a3; }
+  .hero-art { flex: 1.3 1 440px; min-width: 0; box-sizing: border-box; padding: 24px; }
+  .hero-art svg { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
+
+  /* Hero drawing: three signals travel PC -> pad in a 6 s loop. Haptics shakes the pad, trigger lights it, speaker draws arcs. */
+  @keyframes hl-travel { 0% { transform: translateX(0); opacity: 0 } 4% { opacity: 1 } 23% { opacity: 1 } 26% { transform: translateX(-165px); opacity: 0 } 100% { transform: translateX(-165px); opacity: 0 } }
+  @keyframes hl-shake { 0%, 26%, 34%, 100% { transform: translateX(0) } 27.5% { transform: translateX(-3px) } 29% { transform: translateX(3px) } 30.5% { transform: translateX(-2px) } 32% { transform: translateX(2px) } }
+  @keyframes hl-flash { 0%, 25%, 37%, 100% { opacity: 0 } 27%, 34% { opacity: 1 } }
+  .a-shake { animation: hl-shake 6s linear 0s infinite both; }
+  .a-flash0 { animation: hl-flash 6s linear 0s infinite both; }
+  .a-flash2 { animation: hl-flash 6s linear 2s infinite both; }
+  .a-flash4 { animation: hl-flash 6s linear 4s infinite both; }
+  .a-travel0 { animation: hl-travel 6s linear 0s infinite both; }
+  .a-travel2 { animation: hl-travel 6s linear 2s infinite both; }
+  .a-travel4 { animation: hl-travel 6s linear 4s infinite both; }
+  .still { display: none; }
+
+  .feature { max-width: 1200px; margin: 0 auto; padding: clamp(72px, 10cqw, 140px) 24px; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 5cqw, 72px); }
+  .feature-text { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .eyebrow { margin: 0; font-size: 14px; font-weight: 600; color: var(--ac); }
+  h2 { margin: 0; font-size: clamp(26px, 3cqw, 38px); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+  .feature-body { margin: 0; font-size: clamp(16px, 1.4cqw, 18px); color: #b3b9c6; max-width: 26em; text-wrap: pretty; }
+  /* The clip is a 16:9 reference recording cropped to the app window. After re-recording at 15:8, set the media to inset 0 / 100%. */
+  .feature-media { flex: 2 1 440px; min-width: 0; position: relative; aspect-ratio: 1080/575; overflow: hidden; border-radius: 6px; }
+  .feature-media img, .feature-media video { position: absolute; left: -9.26%; top: -25.22%; width: 118.52%; height: 125.22%; display: block; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  .reveal.shown { opacity: 1; transform: none; }
+
+  footer { border-top: 1px solid #161b28; }
+  .foot { max-width: 1200px; margin: 0 auto; padding: 40px 24px 56px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #8e95a3; }
+  .foot-row { display: flex; flex-wrap: wrap; gap: 6px 20px; color: #b3b9c6; }
+  .foot-row a { color: var(--ac); }
+  .foot p { margin: 0; max-width: 60em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .a-shake, .a-flash0, .a-flash2, .a-flash4 { animation: none; }
+    .moving { display: none; }
+    .still { display: inline; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .feature-media video { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <nav aria-label="Primary">
+      <a class="brand" href="/">ITERION</a>
+      <div class="spacer"></div>
+      <select id="lang" data-i18n-attr="aria-label:langLabel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="zh">简体中文</option>
+      </select>
+      <a class="btn btn-small" href="https://github.com/Johyeonwoooooooo/Hapticlink/releases/latest" data-i18n="navDownload">Download</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="product"><img src="assets/img/app-icon.png" alt="" width="32" height="32"><span>Hapticlink</span></div>
+        <h1 data-i18n="heroTitle">Wireless pad haptics work over Bluetooth.</h1>
+        <p class="hero-sub" data-i18n="heroSub">Hapticlink lets a pad connected over Bluetooth use haptic feedback, adaptive triggers and its speaker. You need no cable and no dongle.</p>
+        <div class="cta">
+          <a class="btn btn-large" href="https://github.com/Johyeonwoooooooo/Hapticlink/releases/latest" data-i18n="download">Download for Windows</a>
+          <p class="meta" data-i18n="heroMeta">Free · Windows 10/11 · 162 MB · Supports DualSense for now</p>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <svg viewBox="0 90 760 250" role="img" data-i18n-attr="aria-label:heroArtAlt" aria-label="A gamepad and a PC linked over Bluetooth. Haptics, trigger and speaker signals travel from the PC to the pad.">
+          <g class="a-shake">
+            <rect x="58" y="150" width="44" height="24" rx="8" fill="#9aa1ae"/>
+            <rect x="158" y="150" width="44" height="24" rx="8" fill="#9aa1ae"/>
+            <rect class="a-flash2" x="158" y="150" width="44" height="24" rx="8" fill="var(--ac)"/>
+            <rect x="34" y="205" width="56" height="92" rx="28" fill="#e4e7ed"/>
+            <rect x="170" y="205" width="56" height="92" rx="28" fill="#e4e7ed"/>
+            <rect x="30" y="160" width="200" height="100" rx="46" fill="#e4e7ed"/>
+            <rect x="62" y="196" width="30" height="10" rx="3" fill="#1a1f2c"/>
+            <rect x="72" y="186" width="10" height="30" rx="3" fill="#1a1f2c"/>
+            <circle cx="183" cy="201" r="5.5" fill="#1a1f2c"/><circle cx="197" cy="187" r="5.5" fill="#1a1f2c"/>
+            <circle cx="211" cy="201" r="5.5" fill="#1a1f2c"/><circle cx="197" cy="215" r="5.5" fill="#1a1f2c"/>
+            <circle cx="104" cy="236" r="14" fill="#1a1f2c"/><circle cx="156" cy="236" r="14" fill="#1a1f2c"/>
+          </g>
+          <g class="a-flash0" stroke="var(--ac)" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M14 196 v38"/><path d="M246 196 v38"/>
+          </g>
+          <g class="a-flash4" stroke="var(--ac)" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M114 136 Q130 122 146 136"/><path d="M102 124 Q130 100 158 124"/>
+          </g>
+          <line x1="262" y1="215" x2="502" y2="215" stroke="#3a4152" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+          <text x="376" y="248" text-anchor="middle" font-size="16" fill="#8e95a3">Bluetooth</text>
+
+          <g class="moving a-travel0"><circle cx="455" cy="215" r="6" fill="var(--ac)"/><text x="455" y="194" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigHaptic">Haptics</text></g>
+          <g class="moving a-travel2"><circle cx="455" cy="215" r="6" fill="var(--ac)"/><text x="455" y="194" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigTrigger">Trigger</text></g>
+          <g class="moving a-travel4"><circle cx="455" cy="215" r="6" fill="var(--ac)"/><text x="455" y="194" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigSpeaker">Speaker</text></g>
+
+          <g class="still">
+            <circle cx="376" cy="215" r="6" fill="var(--ac)"/>
+            <text x="376" y="128" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigHaptic">Haptics</text>
+            <text x="376" y="158" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigTrigger">Trigger</text>
+            <text x="376" y="188" text-anchor="middle" font-size="22" fill="#eef0f4" data-i18n="sigSpeaker">Speaker</text>
+          </g>
+
+          <rect x="520" y="130" width="220" height="150" rx="10" fill="#0b0f1a" stroke="#3a4152" stroke-width="2"/>
+          <rect x="622" y="281" width="16" height="24" fill="#3a4152"/>
+          <rect x="590" y="304" width="80" height="6" rx="3" fill="#3a4152"/>
+          <image href="assets/img/app-icon.png" x="602" y="177" width="56" height="56"/>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <div class="feature">
+        <div class="feature-text reveal">
+          <p class="eyebrow" data-i18n="f1Eyebrow">Haptic strength</p>
+          <h2 data-i18n="f1Title">Haptic strength goes up to 300%.</h2>
+          <p class="feature-body" data-i18n="f1Body">Adjust it from 0 to 300%. It takes effect while you play.</p>
+        </div>
+        <div class="feature-media reveal">
+          <img src="assets/video/feature-strength.jpg" alt="" loading="lazy">
+          <video data-src="assets/video/feature-strength.mp4" preload="none" muted loop playsinline data-i18n-attr="aria-label:f1VideoAlt" aria-label="The strength slider being dragged to 300%"></video>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div class="foot-row">
+        <span style="font-weight:600;letter-spacing:0.14em">ITERION</span>
+        <a href="mailto:contact@iterion.app">contact@iterion.app</a>
+        <a href="https://www.youtube.com/@hapticlink-official">YouTube</a>
+        <span>Seoul, Republic of Korea</span>
+      </div>
+      <p data-i18n="legal">Hapticlink is an unofficial program and is not affiliated with Sony Interactive Entertainment. PlayStation, DualSense and PS5 are trademarks or registered trademarks of Sony Interactive Entertainment Inc.</p>
+      <p>© 2026 ITERION</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+// One dictionary per language. To add a language: add a key here, an <option> in the nav, and a :lang() font rule in the CSS.
+const I18N = {
+  en: {
+    langLabel: 'Language', navDownload: 'Download',
+    heroTitle: 'Wireless pad haptics work over Bluetooth.',
+    heroSub: 'Hapticlink lets a pad connected over Bluetooth use haptic feedback, adaptive triggers and its speaker. You need no cable and no dongle.',
+    download: 'Download for Windows',
+    heroMeta: 'Free · Windows 10/11 · 162 MB · Supports DualSense for now',
+    sigHaptic: 'Haptics', sigTrigger: 'Trigger', sigSpeaker: 'Speaker',
+    heroArtAlt: 'A gamepad and a PC linked over Bluetooth. Haptics, trigger and speaker signals travel from the PC to the pad.',
+    f1Eyebrow: 'Haptic strength', f1Title: 'Haptic strength goes up to 300%.',
+    f1Body: 'Adjust it from 0 to 300%. It takes effect while you play.',
+    f1VideoAlt: 'The strength slider being dragged to 300%',
+    legal: 'Hapticlink is an unofficial program and is not affiliated with Sony Interactive Entertainment. PlayStation, DualSense and PS5 are trademarks or registered trademarks of Sony Interactive Entertainment Inc.'
+  },
+  ko: {
+    langLabel: '언어', navDownload: '다운로드',
+    heroTitle: '무선 패드의 햅틱, 블루투스로 됩니다.',
+    heroSub: '블루투스로 연결한 패드에서 햅틱 피드백, 적응형 트리거, 스피커를 쓸 수 있게 해 줍니다. 케이블도 동글도 필요 없습니다.',
+    download: 'Windows용 다운로드',
+    heroMeta: '무료 · Windows 10/11 · 162 MB · 지금은 DualSense 지원',
+    sigHaptic: '햅틱', sigTrigger: '트리거', sigSpeaker: '스피커',
+    heroArtAlt: '게임패드와 PC가 블루투스로 이어져 있고, 햅틱, 트리거, 스피커 신호가 PC에서 패드로 흘러가는 그림',
+    f1Eyebrow: '햅틱 세기', f1Title: '햅틱 세기를 300%⁠까지 올릴 수 있습니다.',
+    f1Body: '0%에서 300% 사이로 조절합니다. 게임 중에도 바로 적용됩니다.',
+    f1VideoAlt: '세기 슬라이더를 300%까지 올리는 화면',
+    legal: 'Hapticlink는 Sony Interactive Entertainment와 관련 없는 비공식 프로그램입니다. PlayStation, DualSense, PS5는 Sony Interactive Entertainment Inc.의 상표 또는 등록 상표입니다.'
+  },
+  ja: {
+    langLabel: '言語', navDownload: 'ダウンロード',
+    heroTitle: 'ワイヤレスパッドのハプティクスが、Bluetoothで使えます。',
+    heroSub: 'Bluetoothでつないだパッドで、ハプティックフィードバック、アダプティブトリガー、スピーカーが使えるようになります。ケーブルもドングルも必要ありません。',
+    download: 'Windows版をダウンロード',
+    heroMeta: '無料 · Windows 10/11 · 162 MB · 現在はDualSenseに対応',
+    sigHaptic: 'ハプティクス', sigTrigger: 'トリガー', sigSpeaker: 'スピーカー',
+    heroArtAlt: 'ゲームパッドとPCがBluetoothでつながり、ハプティクス、トリガー、スピーカーの信号がPCからパッドへ流れる図',
+    f1Eyebrow: 'ハプティクスの強さ', f1Title: 'ハプティクスの強さは300%⁠まで上げられます。',
+    f1Body: '0〜300%の範囲で調整できます。プレイ中でもすぐに反映されます。',
+    f1VideoAlt: '強さのスライダーを300%まで動かす画面',
+    legal: 'HapticlinkはSony Interactive Entertainmentとは関係のない非公式のプログラムです。PlayStation、DualSense、PS5はSony Interactive Entertainment Inc.の商標または登録商標です。'
+  },
+  zh: {
+    langLabel: '语言', navDownload: '下载',
+    heroTitle: '无线手柄的触觉反馈，用蓝牙也能用。',
+    heroSub: 'Hapticlink 让蓝牙连接的手柄也能使用触觉反馈、自适应扳机和扬声器。不需要数据线，也不需要接收器。',
+    download: '下载 Windows 版',
+    heroMeta: '免费 · Windows 10/11 · 162 MB · 目前支持 DualSense',
+    sigHaptic: '触觉', sigTrigger: '扳机', sigSpeaker: '扬声器',
+    heroArtAlt: '手柄和电脑通过蓝牙相连，触觉、扳机、扬声器三种信号从电脑传向手柄',
+    f1Eyebrow: '触觉强度', f1Title: '触觉强度最高可以调到 300%。',
+    f1Body: '可在 0～300% 之间调节，游戏中也立即生效。',
+    f1VideoAlt: '把强度滑块拖到 300%',
+    legal: 'Hapticlink 是非官方程序，与 Sony Interactive Entertainment 无关。PlayStation、DualSense 和 PS5 是 Sony Interactive Entertainment Inc. 的商标或注册商标。'
+  }
+};
+const KEY = 'iterion.lang';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function detect() {
+  try { const s = localStorage.getItem(KEY); if (I18N[s]) return s; } catch (e) {}
+  for (const p of navigator.languages || [navigator.language || 'en']) { const c = String(p).toLowerCase().slice(0, 2); if (I18N[c]) return c; }
+  return 'en';
+}
+function apply(lang) {
+  const t = I18N[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t[n.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-attr]').forEach(n => { const [attr, key] = n.dataset.i18nAttr.split(':'); n.setAttribute(attr, t[key]); });
+  document.getElementById('lang').value = lang;
+}
+apply(detect());
+document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem(KEY, e.target.value); } catch (err) {} apply(e.target.value); });
+
+if ('IntersectionObserver' in window && !reduced) {
+  // Videos load on first entry and play only while visible.
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (!e.isIntersecting) return v.pause();
+    if (!v.getAttribute('src')) v.src = v.dataset.src;
+    v.muted = true; v.play().catch(() => {});
+  }), { threshold: 0.25 });
+  document.querySelectorAll('video[data-src]').forEach(v => vio.observe(v));
+  const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); rio.unobserve(e.target); } }), { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach(n => rio.observe(n));
+} else {
+  document.querySelectorAll('.reveal').forEach(n => n.classList.add('shown'));
+}
+</script>
+</body>
+</html>
